@@ -1,64 +1,107 @@
-# repo-template
+# ai-life
 
-A starting point for new personal repos, distilled from patterns already
-working across dhk's other repos (`work-ledger`, `familiar-places`, `fossil`,
-`crucible`, `skill-map`). Three goals drove the shape:
+Better living with AI.
 
-- **Instructive** — a stranger, human or Claude, can orient fast.
-- **Build in public** — the repo's own files carry the argument; nothing
-  depends on private context to make sense.
-- **Workflow-visible** — session continuity is a file, not a lost thread.
+This is the public work on how I organize my life with AI help:
+networking and relationship management, diaries, and the systems
+around them — the tools, the reasoning, and what I learn from
+running them on my own life.
 
-## Use it
+The principle throughout: the code and the method are public;
+the data is not. Everything here runs locally on your own
+exports, and reports contain aggregate signals, never excerpts.
+
+## Status
+
+Honest, current — what actually works today, not the aspiration.
+
+- [x] `social-interaction-analyzer/` — ranks the people you've
+  actually been in contact with over the last year, from local
+  message exports (mbox/.eml, WhatsApp, Messenger/Instagram JSON,
+  Slack export, generic CSV/JSON/JSONL)
+- [x] Context layer: family / personal / professional-peer /
+  selling-to-you classes, mutual (inbound vs outbound) warmth,
+  enthusiasm-marker damping — because professionally-enthusiastic
+  warmth is not the same signal as relationship warmth
+- [x] Calendar co-attendance signal: standing meetings and
+  small-group regulars, for the people who barely email you but
+  show up
+- [ ] Diaries and daily reviews
+- [ ] Relationship management: people, groups, standing
+  meetings, who you owe a reply
+- [ ] The organizing system around all of it
+
+## Why this exists
+
+Most "personal CRM" tools start from a database and ask you to
+maintain it. This starts from the traces your life already
+leaves — messages, calendar — and asks what they actually say
+about who matters, how two-sided it is, and where the warmth is
+real versus performed. The first tool exists because a naive
+ranking put a recruiter at #1: she was selling, and the score
+couldn't tell. Teaching it the difference is the work.
+
+## What's here
+
+- [`social-interaction-analyzer/`](social-interaction-analyzer/) —
+  who have you actually been in contact with over the last year?
+  Frequency, consistency, reciprocity, and warmth/emotional
+  content, with the context layer and calendar signal above.
+  See its README for scoring, inputs, and limits.
+
+## Quickstart
 
 ```bash
-cp -r template/ ~/Documents/dev/<new-repo-name>
-cd ~/Documents/dev/<new-repo-name>
-# fill in the <placeholders> in README.md, CLAUDE.md, HANDOFF.md
-git init && git add -A && git commit -m "Initial scaffold from repo-template"
+cd social-interaction-analyzer
+
+# Gmail / Apple Mail export
+python3 analyze_messages.py ~/Downloads/mail.mbox --me you@example.com
+
+# Several sources at once, with every alias you appear under
+python3 analyze_messages.py exports/ mail.mbox \
+  --me Alex --me "Alex Example" --me alex@example.com --top 50
+
+# With relationship context (copy context.example.json to
+# context.json first and label your own people)
+python3 analyze_messages.py exports/ --me alex@example.com \
+  --context context.json
 ```
 
-Then work through [`SETUP.md`](template/SETUP.md) — the repo *settings* a file
-copy cannot carry.
+Output lands in `social-interaction-report/`: `report.md`,
+`people.csv`, `people.json`. No excerpts by default.
 
-## What's in it, and why
+## Stack
 
-| File | Answers | Pattern it's drawn from |
-|---|---|---|
-| `README.md` | What is this, why does it exist, what's actually done vs. planned | familiar-places (names its competitor), work-ledger (status honesty, links design issues instead of restating them), crucible ("check me out") |
-| `CLAUDE.md` | Stack, architecture, conventions, **workflow rules** | Every repo's CLAUDE.md; workflow rules specifically from fossil |
-| `HANDOFF.md` | Where did I leave off, what's next, known gotchas | familiar-places/handoff.md |
-| `docs/snapshots/` | Frozen record of a design session or pivot, dated | fossil/context-snapshot.md, reading-with-ears' dated snapshots (relocated out of repo root — see below) |
-| `SETUP.md` | The repo settings that a file copy cannot carry — branch protection, Actions permissions, Pages, secrets, and the local `gh` scope | Learned by hitting each one; see the file's closing note |
-| `docs/design/` | Why a decision was made, not just what it is | praxis's four-question CONTRIBUTING.md frame, crucible/docs/concepts |
-| `.scratch/` (gitignored) | Ephemeral working files — never committed | adventures-in-ai, work-ledger, crucible, reading-with-ears all already do this |
-| `LICENSE` | Building in public means someone else can actually use this | Present in nearly every repo already |
+| Layer | Choice |
+|---|---|
+| Tools | Python 3, standard library only |
+| Data | Your own local exports; nothing uploaded |
+| Reports | Markdown + CSV + JSON, aggregate signals only |
 
-## What's deliberately left out by default
+## Key files
 
-`CONTRIBUTING.md` and `.github/ISSUE_TEMPLATE/` aren't in the base template —
-most of these repos are solo build-in-public, not soliciting outside PRs. Add
-them per-repo (skill-map's `CONTRIBUTING.md` is a good model) once a project
-actually wants contributors.
+| File | Purpose |
+|---|---|
+| `social-interaction-analyzer/analyze_messages.py` | The analyzer |
+| `social-interaction-analyzer/README.md` | Scoring, inputs, context layer, limits |
+| `social-interaction-analyzer/context.example.json` | Relationship-class labels template |
+| `CLAUDE.md` | Guidance for AI sessions working in this repo |
+| `HANDOFF.md` | Current state, overwritten each session |
+| `SETUP.md` | GitHub settings that can't be copied from a template |
 
-CI workflows (`.github/workflows/`) are project-specific by nature — copy the
-relevant one from `praxis`, `crucible`, `skill-map`, `tricorder`, or (for an
-Astro/Node static site — build + non-blocking `astro check`, since a
-type-check step usually needs to start informational until a codebase earns
-a hard gate) `DHK-website`, rather than templating a generic one that won't
-fit.
+## Known issues / watch points
 
-## HANDOFF.md vs. docs/snapshots/ — the split that matters
+- Warmth is lexicon-based, not understood. It measures the
+  language, not the relationship — context labels exist because
+  the score alone can't tell selling from closeness.
+- The enthusiasm damp also hits genuinely warm people. Treat
+  the watchlist as annotation prompts, not verdicts.
+- Quoted thread history is stripped before scoring, but that
+  barely deflates professional enthusiasm — it's in the
+  seller's own text. Annotation does the real work.
 
-`HANDOFF.md` is **one file, always current, overwritten each session** — the
-first thing a fresh session (you or Claude) should read: where things stand,
-what's next, what to watch out for.
+## License
 
-`docs/snapshots/YYYY-MM-DD-<topic>.md` is the opposite: **write-once,
-permanent** — the output of a design sprint or the reasoning behind a pivot,
-worth keeping forever.
+[MIT](LICENSE)
 
-Don't let one collapse into the other. reading-with-ears' dated snapshot
-files committed loose at the repo root are the cautionary example — right
-instinct (capture the session), wrong location (repo root, not `docs/`;
-accumulating, not superseding a living handoff doc).
+By Dave Holmes-Kinsella (DHK) — www.dhk.io
